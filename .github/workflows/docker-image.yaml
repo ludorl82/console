@@ -29,3 +29,21 @@ jobs:
         push: never
         cacheFrom: type=gha
         cacheTo: type=gha,mode=max
+
+    # Same smoke test as the weekly rebuild: start the image once, so a pull
+    # request that breaks a tool fails here rather than after the merge.
+    - name: Smoke test (amd64)
+      uses: devcontainers/ci@v0.3
+      with:
+        imageName: console
+        imageTag: smoke
+        push: never
+        cacheFrom: type=gha
+        runCmd: |
+          set -eu
+          nvim --version | head -n 1
+          tmux -V
+          zsh --version
+          tmuxinator version
+          command -v sshd git curl
+          test -x /usr/local/bin/entrypoint.sh
